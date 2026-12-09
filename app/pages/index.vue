@@ -21,6 +21,7 @@ const initialIp = readRouteIp()
 const searchQuery = ref(initialIp ?? '')
 const hasSearched = ref(Boolean(initialIp))
 const panel = ref<string[]>([])
+const localCacheStatus = useState<'HIT' | 'MISS' | null>('routes:cache-status', () => null)
 
 const {
   data: result,
@@ -44,7 +45,12 @@ const {
 
     return await requestFetch<ApiResponse>('/api/routes', {
       query: { ip },
-      signal
+      signal,
+      onResponse({ response }) {
+        const cacheHeader = response.headers.get('x-lg-cache')
+        localCacheStatus.value =
+          cacheHeader === 'HIT' || cacheHeader === 'MISS' ? cacheHeader : null
+      }
     })
   },
   {
@@ -67,6 +73,10 @@ const error = computed<string | null>(() => {
 
 const showEmpty = computed(() => {
   return hasSearched.value && !loading.value && !error.value && !result.value
+})
+
+const displayCacheStatus = computed<'HIT' | 'MISS'>(() => {
+  return localCacheStatus.value ?? (result.value?.api.result_from_cache ? 'HIT' : 'MISS')
 })
 
 const pageTitle = computed(() => {
@@ -100,6 +110,7 @@ const resetResult = () => {
   searchQuery.value = ''
   hasSearched.value = false
   panel.value = []
+  localCacheStatus.value = null
   clear()
 }
 
@@ -112,6 +123,7 @@ const performLookup = async (query: string) => {
   searchQuery.value = value
   hasSearched.value = true
   panel.value = []
+  localCacheStatus.value = null
   requestError.value = undefined
 
   await router.replace({ query: { ...route.query, ip: value } })
@@ -212,11 +224,12 @@ const groupedRoutes = computed(() => {
             </div>
             <v-chip
               size="x-small"
-              :color="result.api.result_from_cache ? 'success' : 'info'"
+              :color="displayCacheStatus === 'HIT' ? 'success' : 'info'"
               variant="flat"
               class="font-weight-bold"
+              :title="`Upstream cache: ${result.api.result_from_cache ? 'HIT' : 'MISS'}`"
             >
-              {{ result.api.result_from_cache ? 'HIT' : 'MISS' }}
+              {{ displayCacheStatus }}
             </v-chip>
           </v-sheet>
         </v-col>

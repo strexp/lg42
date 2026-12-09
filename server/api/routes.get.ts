@@ -1,6 +1,11 @@
 import { fetchRouteData } from '../utils/routes'
 
 export default defineEventHandler(async (event) => {
+  // Mark this execution as a cache miss. The Nitro beforeResponse hook turns
+  // this into HIT when the route rule served a cached response and the
+  // handler was not executed.
+  event.context.lgCacheStatus = 'MISS'
+
   const query = getQuery(event)
   const rawIp = Array.isArray(query.ip) ? query.ip[0] : query.ip
 
