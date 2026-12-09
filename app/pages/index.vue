@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { ApiResponse, Route } from '~/types/api'
 
+type CacheStatus = 'MISS' | 'BACKEND_HIT' | 'SWR_HIT'
+
 const route = useRoute()
 const router = useRouter()
 const requestFetch = useRequestFetch()
@@ -21,7 +23,7 @@ const initialIp = readRouteIp()
 const searchQuery = ref(initialIp ?? '')
 const hasSearched = ref(Boolean(initialIp))
 const panel = ref<string[]>([])
-const localCacheStatus = useState<'HIT' | 'MISS' | null>('routes:cache-status', () => null)
+const localCacheStatus = useState<CacheStatus | null>('routes:cache-status', () => null)
 
 const {
   data: result,
@@ -49,7 +51,9 @@ const {
       onResponse({ response }) {
         const cacheHeader = response.headers.get('x-lg-cache')
         localCacheStatus.value =
-          cacheHeader === 'HIT' || cacheHeader === 'MISS' ? cacheHeader : null
+          cacheHeader === 'MISS' || cacheHeader === 'BACKEND_HIT' || cacheHeader === 'SWR_HIT'
+            ? cacheHeader
+            : null
       }
     })
   },
@@ -75,8 +79,41 @@ const showEmpty = computed(() => {
   return hasSearched.value && !loading.value && !error.value && !result.value
 })
 
-const displayCacheStatus = computed<'HIT' | 'MISS'>(() => {
-  return localCacheStatus.value ?? (result.value?.api.result_from_cache ? 'HIT' : 'MISS')
+const displayCacheStatus = computed<CacheStatus>(() => {
+  return localCacheStatus.value ?? (result.value?.api.result_from_cache ? 'BACKEND_HIT' : 'MISS')
+})
+
+const cacheLabel = computed(() => {
+  switch (displayCacheStatus.value) {
+    case 'SWR_HIT':
+      return 'SWR HIT'
+    case 'BACKEND_HIT':
+      return 'BACKEND HIT'
+    default:
+      return 'MISS'
+  }
+})
+
+const cacheColor = computed(() => {
+  switch (displayCacheStatus.value) {
+    case 'SWR_HIT':
+      return 'success'
+    case 'BACKEND_HIT':
+      return 'teal'
+    default:
+      return 'info'
+  }
+})
+
+const cacheTitle = computed(() => {
+  switch (displayCacheStatus.value) {
+    case 'SWR_HIT':
+      return 'Served from Nitro SWR cache'
+    case 'BACKEND_HIT':
+      return 'Served from upstream birdwatcher cache'
+    default:
+      return 'Fetched from upstream birdwatcher'
+  }
 })
 
 const pageTitle = computed(() => {
@@ -224,12 +261,12 @@ const groupedRoutes = computed(() => {
             </div>
             <v-chip
               size="x-small"
-              :color="displayCacheStatus === 'HIT' ? 'success' : 'info'"
+              :color="cacheColor"
               variant="flat"
               class="font-weight-bold"
-              :title="`Upstream cache: ${result.api.result_from_cache ? 'HIT' : 'MISS'}`"
+              :title="cacheTitle"
             >
-              {{ displayCacheStatus }}
+              {{ cacheLabel }}
             </v-chip>
           </v-sheet>
         </v-col>

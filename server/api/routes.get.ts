@@ -2,8 +2,8 @@ import { fetchRouteData } from '../utils/routes'
 
 export default defineEventHandler(async (event) => {
   // Mark this execution as a cache miss. The Nitro beforeResponse hook turns
-  // this into HIT when the route rule served a cached response and the
-  // handler was not executed.
+  // this into SWR_HIT when the route rule served a cached response and the
+  // handler was not executed. A backend cache hit is detected after fetching.
   event.context.lgCacheStatus = 'MISS'
 
   const query = getQuery(event)
@@ -31,6 +31,10 @@ export default defineEventHandler(async (event) => {
       statusCode: 404,
       statusMessage: apiMeta.message || `No routes found for '${ip}'`
     })
+  }
+
+  if (apiMeta.resultFromCache) {
+    event.context.lgCacheStatus = 'BACKEND_HIT'
   }
 
   return {
