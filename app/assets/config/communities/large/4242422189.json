@@ -32,28 +32,11 @@
     }
   },
   {
-    "community": [4242422189, 10, 0],
-    "title": "2189: Role: Full",
-    "color": "#22c55e"
-  },
-  {
-    "community": [4242422189, 10, 1],
-    "title": "2189: Role: Transit",
-    "color": "#3b82f6"
-  },
-  {
-    "community": [4242422189, 10, 2],
-    "title": "2189: Role: Peer",
-    "color": "#8b5cf6"
-  },
-  {
-    "community": [4242422189, 10, 3],
-    "title": "2189: Role: Downstream",
-    "color": "#f59e0b"
-  },
-  {
-    "community": [4242422189, 10, 4],
-    "title": "2189: Role: Upstream",
-    "color": "#ef4444"
+    "community": [4242422189, 10, -1],
+    "title": "2189: Role: {role}",
+    "color": "#22c55e",
+    "template": {
+      "role": { "source": 3, "mapping": "4242422189-role" }
+    }
   }
 ]

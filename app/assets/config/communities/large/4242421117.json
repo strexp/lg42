@@ -1,0 +1,58 @@
+[
+  {
+    "community": [4242421117, 1, -1],
+    "title": "1117: Relation: {relation}",
+    "color": "#06b6d4",
+    "template": {
+      "relation": { "source": 3, "mapping": "4242421117-relation" }
+    }
+  },
+  {
+    "community": [4242421117, 2, -1],
+    "title": "1117: Imported from IX ASN: {asn}",
+    "color": "#8b5cf6",
+    "template": {
+      "asn": { "source": 3 }
+    }
+  },
+  {
+    "community": [4242421117, 101, -1],
+    "title": "1117: Prepend x1 to ASN: {asn}",
+    "color": "#fcd34d",
+    "template": {
+      "asn": { "source": 3 }
+    }
+  },
+  {
+    "community": [4242421117, 102, -1],
+    "title": "1117: Prepend x2 to ASN: {asn}",
+    "color": "#fcd34d",
+    "template": {
+      "asn": { "source": 3 }
+    }
+  },
+  {
+    "community": [4242421117, 103, -1],
+    "title": "1117: Prepend x3 to ASN: {asn}",
+    "color": "#fcd34d",
+    "template": {
+      "asn": { "source": 3 }
+    }
+  },
+  {
+    "community": [4242421117, 104, -1],
+    "title": "1117: Only Export in Node: {node}",
+    "color": "#3b82f6",
+    "template": {
+      "node": { "source": 3 }
+    }
+  },
+  {
+    "community": [4242421117, 105, -1],
+    "title": "1117: No Export to ASN: {asn}",
+    "color": "#ef4444",
+    "template": {
+      "asn": { "source": 3 }
+    }
+  }
+]

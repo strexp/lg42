@@ -14,7 +14,7 @@ export interface CommunityMeta {
   // Keys are placeholder names (e.g., "origin", "country") which match {key} in title
   // Values are objects with:
   // - source: number (1-based index in community array)
-  // - mapping: optional string key to look up in wellknown.json
+  // - mapping: optional string key to look up in mapping config
   template?: Record<string, { source: number; mapping?: string }>
 }
 

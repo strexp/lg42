@@ -1,0 +1,15 @@
+{
+  "4242422466-role": {
+    "0": "Self",
+    "1": "BYOIP/BYOASN",
+    "100": "Peer",
+    "200": "Internet Exchange",
+    "300": "Provider",
+    "400": "Customer",
+    "500": "Partner"
+  },
+  "4242422466-rpki": {
+    "0": "VALID",
+    "1": "UNKNOWN"
+  }
+}

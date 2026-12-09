@@ -5,19 +5,12 @@
     "color": "#000000"
   },
   {
-    "community": [4242420803, 2, 1],
-    "title": "0803: Local Pref: 100",
-    "color": "#10b981"
-  },
-  {
-    "community": [4242420803, 2, 2],
-    "title": "0803: Local Pref: 200",
-    "color": "#059669"
-  },
-  {
-    "community": [4242420803, 2, 3],
-    "title": "0803: Local Pref: 0",
-    "color": "#f59e0b"
+    "community": [4242420803, 2, -1],
+    "title": "0803: Local Pref: {pref}",
+    "color": "#10b981",
+    "template": {
+      "pref": { "source": 3, "mapping": "4242420803-local-pref" }
+    }
   },
   {
     "community": [4242420803, 5, -1],
@@ -28,54 +21,20 @@
     }
   },
   {
-    "community": [4242420803, 4, 10],
-    "title": "0803: Peer Type: Full Table",
-    "color": "#3b82f6"
+    "community": [4242420803, 4, -1],
+    "title": "0803: Peer Type: {type}",
+    "color": "#3b82f6",
+    "template": {
+      "type": { "source": 3, "mapping": "4242420803-peer-type" }
+    }
   },
   {
-    "community": [4242420803, 4, 20],
-    "title": "0803: Peer Type: Transit",
-    "color": "#3b82f6"
-  },
-  {
-    "community": [4242420803, 4, 21],
-    "title": "0803: Peer Type: Private Transit",
-    "color": "#3b82f6"
-  },
-  {
-    "community": [4242420803, 4, 30],
-    "title": "0803: Peer Type: Downstream",
-    "color": "#3b82f6"
-  },
-  {
-    "community": [4242420803, 4, 40],
-    "title": "0803: Peer Type: Peer",
-    "color": "#3b82f6"
-  },
-  {
-    "community": [4242420803, 4, 41],
-    "title": "0803: Peer Type: Private Peer",
-    "color": "#3b82f6"
-  },
-  {
-    "community": [4242420803, 20, 1],
-    "title": "0803: RPKI: VALID",
-    "color": "#10b981"
-  },
-  {
-    "community": [4242420803, 20, 2],
-    "title": "0803: RPKI: INVALID",
-    "color": "#ef4444"
-  },
-  {
-    "community": [4242420803, 20, 3],
-    "title": "0803: RPKI: UNKNOWN",
-    "color": "#9ca3af"
-  },
-  {
-    "community": [4242420803, 20, 4],
-    "title": "0803: RPKI: INVALID (Flapping)",
-    "color": "#b91c1c"
+    "community": [4242420803, 20, -1],
+    "title": "0803: RPKI: {rpki}",
+    "color": "#10b981",
+    "template": {
+      "rpki": { "source": 3, "mapping": "4242420803-rpki" }
+    }
   },
   {
     "community": [4242420803, 6, -1],
@@ -94,14 +53,12 @@
     }
   },
   {
-    "community": [4242420803, 9, 1],
-    "title": "0803: Source: iBGP",
-    "color": "#ffb74d"
-  },
-  {
-    "community": [4242420803, 9, 2],
-    "title": "0803: Source: eBGP",
-    "color": "#7986cb"
+    "community": [4242420803, 9, -1],
+    "title": "0803: Source: {source}",
+    "color": "#ffb74d",
+    "template": {
+      "source": { "source": 3, "mapping": "4242420803-source" }
+    }
   },
   {
     "community": [4242420803, 11, -1],

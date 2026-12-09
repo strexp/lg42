@@ -1,0 +1,234 @@
+[
+  {
+    "community": [4242422466, 1000, -1],
+    "title": "2466: Learned From ASN: {asn}",
+    "color": "#8b5cf6",
+    "template": {
+      "asn": { "source": 3 }
+    }
+  },
+  {
+    "community": [4242422466, 1001, -1],
+    "title": "2466: Learned Region: {region}",
+    "color": "#6366f1",
+    "template": {
+      "region": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 1002, -1],
+    "title": "2466: Learned Country: {country}",
+    "color": "#ec4899",
+    "template": {
+      "country": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 1010, -1],
+    "title": "2466: Role/Origin: {role}",
+    "color": "#06b6d4",
+    "template": {
+      "role": { "source": 3, "mapping": "4242422466-role" }
+    }
+  },
+  {
+    "community": [4242422466, 1100, -1],
+    "title": "2466: RPKI: {rpki}",
+    "color": "#10b981",
+    "template": {
+      "rpki": { "source": 3, "mapping": "4242422466-rpki" }
+    }
+  },
+  {
+    "community": [4242422466, 2000, -1],
+    "title": "2466: No Export to Role: {role}",
+    "color": "#ef4444",
+    "template": {
+      "role": { "source": 3, "mapping": "4242422466-role" }
+    }
+  },
+  {
+    "community": [4242422466, 2001, -1],
+    "title": "2466: No Export to Region: {region}",
+    "color": "#ef4444",
+    "template": {
+      "region": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 2002, -1],
+    "title": "2466: No Export to Country: {country}",
+    "color": "#ef4444",
+    "template": {
+      "country": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 2003, -1],
+    "title": "2466: No Export to ASN: {asn}",
+    "color": "#ef4444",
+    "template": {
+      "asn": { "source": 3 }
+    }
+  },
+  {
+    "community": [4242422466, 2100, -1],
+    "title": "2466: Force Export to Role: {role}",
+    "color": "#f97316",
+    "template": {
+      "role": { "source": 3, "mapping": "4242422466-role" }
+    }
+  },
+  {
+    "community": [4242422466, 2101, -1],
+    "title": "2466: Force Export to Region: {region}",
+    "color": "#f97316",
+    "template": {
+      "region": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 2102, -1],
+    "title": "2466: Force Export to Country: {country}",
+    "color": "#f97316",
+    "template": {
+      "country": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 2103, -1],
+    "title": "2466: Force Export to ASN: {asn}",
+    "color": "#f97316",
+    "template": {
+      "asn": { "source": 3 }
+    }
+  },
+  {
+    "community": [4242422466, 2010, -1],
+    "title": "2466: Prepend x1 to Role: {role}",
+    "color": "#fcd34d",
+    "template": {
+      "role": { "source": 3, "mapping": "4242422466-role" }
+    }
+  },
+  {
+    "community": [4242422466, 2011, -1],
+    "title": "2466: Prepend x1 by Region: {region}",
+    "color": "#fcd34d",
+    "template": {
+      "region": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 2012, -1],
+    "title": "2466: Prepend x1 by Country: {country}",
+    "color": "#fcd34d",
+    "template": {
+      "country": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 2013, -1],
+    "title": "2466: Prepend x1 by ASN: {asn}",
+    "color": "#fcd34d",
+    "template": {
+      "asn": { "source": 3 }
+    }
+  },
+  {
+    "community": [4242422466, 2020, -1],
+    "title": "2466: Prepend x2 to Role: {role}",
+    "color": "#fcd34d",
+    "template": {
+      "role": { "source": 3, "mapping": "4242422466-role" }
+    }
+  },
+  {
+    "community": [4242422466, 2021, -1],
+    "title": "2466: Prepend x2 by Region: {region}",
+    "color": "#fcd34d",
+    "template": {
+      "region": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 2022, -1],
+    "title": "2466: Prepend x2 by Country: {country}",
+    "color": "#fcd34d",
+    "template": {
+      "country": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 2023, -1],
+    "title": "2466: Prepend x2 by ASN: {asn}",
+    "color": "#fcd34d",
+    "template": {
+      "asn": { "source": 3 }
+    }
+  },
+  {
+    "community": [4242422466, 2030, -1],
+    "title": "2466: Prepend x3 to Role: {role}",
+    "color": "#fcd34d",
+    "template": {
+      "role": { "source": 3, "mapping": "4242422466-role" }
+    }
+  },
+  {
+    "community": [4242422466, 2031, -1],
+    "title": "2466: Prepend x3 by Region: {region}",
+    "color": "#fcd34d",
+    "template": {
+      "region": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 2032, -1],
+    "title": "2466: Prepend x3 by Country: {country}",
+    "color": "#fcd34d",
+    "template": {
+      "country": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 2033, -1],
+    "title": "2466: Prepend x3 by ASN: {asn}",
+    "color": "#fcd34d",
+    "template": {
+      "asn": { "source": 3 }
+    }
+  },
+  {
+    "community": [4242422466, 2040, -1],
+    "title": "2466: Prepend x4 to Role: {role}",
+    "color": "#fcd34d",
+    "template": {
+      "role": { "source": 3, "mapping": "4242422466-role" }
+    }
+  },
+  {
+    "community": [4242422466, 2041, -1],
+    "title": "2466: Prepend x4 by Region: {region}",
+    "color": "#fcd34d",
+    "template": {
+      "region": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 2042, -1],
+    "title": "2466: Prepend x4 by Country: {country}",
+    "color": "#fcd34d",
+    "template": {
+      "country": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242422466, 2043, -1],
+    "title": "2466: Prepend x4 by ASN: {asn}",
+    "color": "#fcd34d",
+    "template": {
+      "asn": { "source": 3 }
+    }
+  }
+]

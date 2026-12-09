@@ -1,0 +1,66 @@
+[
+  {
+    "community": [4242423797, 100, -1],
+    "title": "3797: Learned by Server: {server}",
+    "color": "#8b5cf6",
+    "template": {
+      "server": { "source": 3 }
+    }
+  },
+  {
+    "community": [4242423797, 101, -1],
+    "title": "3797: Learned Region: {region}",
+    "color": "#6366f1",
+    "template": {
+      "region": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242423797, 102, -1],
+    "title": "3797: Learned Country: {country}",
+    "color": "#ec4899",
+    "template": {
+      "country": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242423797, 201, -1],
+    "title": "3797: Do Not Announce in Region: {region}",
+    "color": "#ef4444",
+    "template": {
+      "region": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242423797, 202, -1],
+    "title": "3797: Do Not Announce in Country: {country}",
+    "color": "#ef4444",
+    "template": {
+      "country": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242423797, 203, -1],
+    "title": "3797: Prepend x{times}",
+    "color": "#fcd34d",
+    "template": {
+      "times": { "source": 3 }
+    }
+  },
+  {
+    "community": [4242423797, 204, -1],
+    "title": "3797: Announce Only in Region: {region}",
+    "color": "#10b981",
+    "template": {
+      "region": { "source": 3, "mapping": "dn42-origin" }
+    }
+  },
+  {
+    "community": [4242423797, 205, -1],
+    "title": "3797: Announce Only in Country: {country}",
+    "color": "#10b981",
+    "template": {
+      "country": { "source": 3, "mapping": "dn42-origin" }
+    }
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "4242421331-local-pref": {
+    "1": "100",
+    "2": "200",
+    "3": "0"
+  },
+  "4242421331-peer-type": {
+    "10": "Full Table",
+    "20": "Transit",
+    "21": "Private Transit",
+    "30": "Downstream",
+    "40": "Peer",
+    "41": "Private Peer"
+  },
+  "4242421331-source": {
+    "1": "iBGP",
+    "2": "eBGP"
+  },
+  "4242421331-rpki": {
+    "1": "VALID",
+    "2": "INVALID",
+    "3": "UNKNOWN",
+    "4": "INVALID (Flapping)"
+  }
+}
