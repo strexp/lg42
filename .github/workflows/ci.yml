@@ -25,11 +25,18 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version-file: .node-version
-          cache: yarn
+          node-version: lts/*
 
       - name: Enable Corepack
-        run: corepack enable
+        run: |
+          npm install -g corepack@latest
+          corepack enable
+          corepack prepare yarn@stable --activate
+
+      - name: Show package manager versions
+        run: |
+          node --version
+          yarn --version
 
       - name: Install dependencies
         run: yarn install --immutable

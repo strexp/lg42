@@ -5,6 +5,9 @@ Looking Glass in dn42, using birdwatcher.
 ## Development
 
 ```bash
+npm install -g corepack@latest
+corepack enable
+corepack prepare yarn@stable --activate
 yarn install
 yarn dev
 ```
