@@ -134,5 +134,13 @@
     "template": {
       "id": { "source": 3 }
     }
+  },
+  {
+    "community": [4242420803, 30, -1],
+    "title": "0803: MTU: {mtu}",
+    "color": "#14b8a6",
+    "template": {
+      "mtu": { "source": 3 }
+    }
   }
 ]

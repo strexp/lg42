@@ -8,5 +8,10 @@
     "name": "wh1.cn",
     "country": "CN",
     "location": "Wuhan, Hubei"
+  },
+  "fdd0:5ad7:5f56:120::": {
+    "name": "wh2.cn",
+    "country": "CN",
+    "location": "Wuhan, Hubei"
   }
 }
