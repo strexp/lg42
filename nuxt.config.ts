@@ -29,7 +29,6 @@ export default defineNuxtConfig({
     }
   },
 
-  css: ['~/assets/css/main.css'],
   runtimeConfig: {
     public: {
       siteTitle: process.env.NUXT_PUBLIC_SITE_TITLE || 'lookingglass42',

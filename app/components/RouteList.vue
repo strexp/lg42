@@ -1,11 +1,7 @@
 <!-- components/RouteList.vue -->
 <template>
   <div class="route-list">
-    <div
-      v-for="(route, i) in routes"
-      :key="i"
-      class="route-item py-4 px-2 rounded-lg transition-colors"
-    >
+    <div v-for="(route, i) in routes" :key="i" class="py-4 px-2">
       <div class="d-flex flex-wrap align-center justify-space-between mb-3">
         <div class="d-flex align-center">
           <v-chip
@@ -29,7 +25,7 @@
                 : 'IGP'
             }}
           </v-chip>
-          <span class="text-h6 font-weight-medium font-mono text-high-emphasis">
+          <span class="text-title-large font-weight-medium font-mono text-high-emphasis">
             {{ route.network }}
             <v-chip v-if="route.primary" class="ml-2" size="small" color="success">
               Primary
@@ -37,20 +33,26 @@
           </span>
         </div>
 
-        <div class="d-flex align-center text-caption gap-4">
-          <div class="metric-box text-end">
-            <div class="text-xs text-medium-emphasis text-uppercase font-weight-bold">
+        <div class="d-flex align-center text-body-small ga-6">
+          <div class="text-end">
+            <div class="text-body-small text-medium-emphasis text-uppercase font-weight-bold">
               Local Pref
             </div>
-            <div class="text-success font-weight-bold text-body-2">{{ route.bgp.local_pref }}</div>
+            <div class="text-success font-weight-bold text-body-medium">
+              {{ route.bgp.local_pref }}
+            </div>
           </div>
-          <div class="metric-box text-end">
-            <div class="text-xs text-medium-emphasis text-uppercase font-weight-bold">MED</div>
-            <div class="text-body-2">{{ route.bgp.med ?? '-' }}</div>
+          <div class="text-end">
+            <div class="text-body-small text-medium-emphasis text-uppercase font-weight-bold">
+              MED
+            </div>
+            <div class="text-body-medium">{{ route.bgp.med ?? '-' }}</div>
           </div>
-          <div class="metric-box text-end">
-            <div class="text-xs text-medium-emphasis text-uppercase font-weight-bold">Age</div>
-            <div class="text-body-2">{{ formatAge(route.age) }}</div>
+          <div class="text-end">
+            <div class="text-body-small text-medium-emphasis text-uppercase font-weight-bold">
+              Age
+            </div>
+            <div class="text-body-medium">{{ formatAge(route.age) }}</div>
           </div>
         </div>
       </div>
@@ -58,22 +60,19 @@
       <div class="pl-md-1">
         <div v-if="route.bgp.as_path?.length" class="mb-2 d-flex align-center flex-wrap">
           <span
-            class="text-caption font-weight-bold text-disabled mr-2 text-uppercase"
+            class="text-body-small font-weight-bold text-disabled mr-2 text-uppercase"
             style="min-width: 60px"
             >AS Path</span
           >
-          <div class="d-flex flex-wrap align-center font-mono text-body-2">
-            <template v-if="route.learnt_from != route.bgp.next_hop">
-              <span class="asn-link text-grey-lighten-2 px-1 rounded transition-colors">
+          <div class="d-flex flex-wrap align-center font-mono text-body-medium">
+            <template v-if="route.learnt_from !== route.bgp.next_hop">
+              <span class="text-grey-lighten-2 px-1 rounded">
                 {{ meta.getRouterInfo(route.bgp.next_hop).name }}
               </span>
               <v-icon icon="i-mdi:arrow-right-thin" size="small" class="mx-1 text-disabled" />
             </template>
             <template v-for="(asn, idx) in route.bgp.as_path" :key="idx">
-              <span
-                class="asn-link text-grey-lighten-2 px-1 rounded transition-colors"
-                :title="'AS' + asn"
-              >
+              <span class="text-grey-lighten-2 px-1 rounded" :title="'AS' + asn">
                 {{ asn }}
               </span>
               <v-icon
@@ -88,7 +87,7 @@
 
         <div v-if="hasCommunities(route)" class="d-flex align-start mt-2">
           <span
-            class="text-caption font-weight-bold text-disabled mr-2 text-uppercase mt-1"
+            class="text-body-small font-weight-bold text-disabled mr-2 text-uppercase mt-1"
             style="min-width: 60px"
             >Comm</span
           >
@@ -126,7 +125,7 @@
                   <v-chip
                     size="x-small"
                     color="default"
-                    variant="outlined"
+                    variant="tonal"
                     class="mr-2 font-weight-bold"
                     label
                   >
@@ -195,21 +194,3 @@ const groupLargeCommunities = (communities: CommunityValue[]): Record<string, nu
   return grouped
 }
 </script>
-
-<style scoped>
-.gap-4 {
-  gap: 24px;
-}
-.hover-bg:hover {
-  background-color: rgba(255, 255, 255, 0.03);
-}
-.route-item:not(:last-child) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  margin-bottom: 8px;
-}
-.asn-link:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  cursor: help;
-}
-</style>

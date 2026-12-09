@@ -43,44 +43,34 @@ const submit = () => {
 </script>
 
 <template>
-  <v-card
-    class="glass-panel transition-all"
-    :class="compact ? 'py-4 px-6' : 'py-10 px-8'"
-    elevation="0"
-  >
+  <v-card :class="compact ? 'pa-4' : 'pa-8'">
     <v-expand-transition>
-      <div v-if="!compact" class="d-flex flex-column align-center overflow-hidden mb-8">
-        <h1 class="text-h4 text-sm-h3 text-md-h2 font-weight-bold mb-2 text-center text-primary">
+      <div v-if="!compact" class="d-flex flex-column align-center mb-8">
+        <h1
+          class="text-display-small text-sm-display-medium text-md-display-large font-weight-bold mb-2 text-center text-primary"
+        >
           {{ siteTitle }}
         </h1>
         <div class="d-flex align-center text-medium-emphasis mt-2">
-          <span class="text-subtitle-1">{{ siteDescr }}</span>
+          <span class="text-title-medium">{{ siteDescr }}</span>
         </div>
       </div>
     </v-expand-transition>
 
     <v-form v-model="valid" @submit.prevent="submit">
-      <div class="d-flex flex-column flex-md-row gap-3">
-        <div class="flex-grow-1 position-relative">
+      <div class="d-flex flex-column flex-md-row ga-3">
+        <div class="flex-grow-1">
           <v-text-field
             v-model="query"
             :rules="rules"
             placeholder="IPv4/IPv6 Address / CIDR"
-            variant="outlined"
-            bg-color="rgba(15, 23, 42, 0.6)"
             :loading="loading"
-            hide-details="auto"
-            rounded="xl"
             class="search-input"
             @focus="focused = true"
             @blur="focused = false"
           >
             <template #prepend-inner>
-              <v-icon
-                icon="i-mdi:magnify"
-                :color="focused ? 'primary' : 'grey'"
-                class="transition-colors"
-              />
+              <v-icon icon="i-mdi:magnify" :color="focused ? 'primary' : 'grey'" />
             </template>
           </v-text-field>
         </div>
@@ -88,10 +78,9 @@ const submit = () => {
         <v-btn
           type="submit"
           color="primary"
-          height="56"
           :loading="loading"
           :disabled="!query || !valid"
-          class="submit-button flex-shrink-0 text-capitalize text-subtitle-1 font-weight-bold shadow-button"
+          class="flex-shrink-0 text-capitalize text-title-medium font-weight-bold w-100 w-md-auto"
         >
           Submit
         </v-btn>
@@ -99,33 +88,3 @@ const submit = () => {
     </v-form>
   </v-card>
 </template>
-
-<style scoped>
-.glass-panel {
-  background: rgba(30, 41, 59, 0.7) !important;
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.transition-all {
-  transition: all 0.5s ease;
-}
-
-.submit-button {
-  width: 120px;
-}
-
-@media (max-width: 959.98px) {
-  .submit-button {
-    width: 100%;
-  }
-}
-
-.gap-3 {
-  gap: 12px;
-}
-
-.shadow-button {
-  box-shadow: 0 4px 14px 0 rgba(99, 102, 241, 0.39) !important;
-}
-</style>

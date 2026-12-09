@@ -1,5 +1,5 @@
 <template>
-  <v-main class="app-background">
+  <v-main>
     <slot />
   </v-main>
 </template>

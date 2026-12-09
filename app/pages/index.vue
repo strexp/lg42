@@ -13,6 +13,8 @@ const siteFooter = runtimeConfig.public.siteFooter as string
 const siteTitle = runtimeConfig.public.siteTitle as string
 const siteDescr = runtimeConfig.public.siteDescr as string
 const siteUrl = (runtimeConfig.public.siteUrl as string).replace(/\/+$/, '')
+const appBaseURL = (runtimeConfig.app.baseURL || '/').replace(/\/+$/, '')
+const apiPath = import.meta.client ? `${appBaseURL}/api/routes` : '/api/routes'
 
 function readRouteIp() {
   const ip = route.query.ip
@@ -45,7 +47,7 @@ const {
       // Results can still be rendered with raw community values.
     }
 
-    return await requestFetch<ApiResponse>('/api/routes', {
+    return await requestFetch<ApiResponse>(apiPath, {
       query: { ip },
       signal,
       onResponse({ response }) {
@@ -202,10 +204,10 @@ const groupedRoutes = computed(() => {
 <template>
   <v-container
     fluid
-    class="fill-height flex-column align-center transition-all px-4"
+    class="d-flex fill-height flex-column align-center px-4"
     :class="hasSearched ? 'justify-start pt-10' : 'justify-center'"
   >
-    <div class="w-100 transition-width" :style="{ maxWidth: hasSearched ? '1000px' : '600px' }">
+    <div class="w-100" :style="{ maxWidth: hasSearched ? '1000px' : '600px' }">
       <SearchForm
         v-model="searchQuery"
         :loading="loading"
@@ -215,160 +217,117 @@ const groupedRoutes = computed(() => {
       />
     </div>
 
-    <div v-if="loading" class="w-100 animate-fade-in" style="max-width: 1000px">
-      <v-skeleton-loader type="article, article, article" class="glass-effect rounded-xl" />
-    </div>
+    <v-fade-transition>
+      <div v-if="loading" class="w-100" style="max-width: 1000px">
+        <v-skeleton-loader type="article, article, article" />
+      </div>
+    </v-fade-transition>
 
-    <div v-if="error && !loading" class="w-100 animate-fade-in" style="max-width: 1000px">
-      <v-alert color="error" variant="tonal" icon="i-mdi:alert-circle" border="start" rounded="xl">
-        {{ error }}
-      </v-alert>
-    </div>
+    <v-fade-transition>
+      <div v-if="error && !loading" class="w-100" style="max-width: 1000px">
+        <v-alert color="error" icon="i-mdi:alert-circle">
+          {{ error }}
+        </v-alert>
+      </div>
+    </v-fade-transition>
 
-    <div v-if="showEmpty" class="w-100 animate-fade-in" style="max-width: 1000px">
-      <v-sheet class="glass-effect px-6 py-10 text-center" rounded="xl">
-        <v-icon icon="i-mdi:map-search-outline" size="56" class="text-medium-emphasis mb-4" />
-        <div class="text-h6 font-weight-bold">No routes found</div>
-        <div class="text-body-2 text-medium-emphasis mt-2">
-          Try another DN42 IPv4/IPv6 address or prefix.
-        </div>
-      </v-sheet>
-    </div>
+    <v-fade-transition>
+      <div v-if="showEmpty" class="w-100" style="max-width: 1000px">
+        <v-card class="px-6 py-10 text-center">
+          <v-icon icon="i-mdi:map-search-outline" size="56" class="text-medium-emphasis mb-4" />
+          <div class="text-headline-small font-weight-bold">No routes found</div>
+          <div class="text-body-medium text-medium-emphasis mt-2">
+            Try another DN42 IPv4/IPv6 address or prefix.
+          </div>
+        </v-card>
+      </div>
+    </v-fade-transition>
 
-    <div v-if="result && !loading" class="w-100 animate-fade-in" style="max-width: 1000px">
-      <v-row dense class="mb-4">
-        <v-col cols="12" sm="4" md="3">
-          <v-sheet
-            class="glass-effect py-2 px-4 d-flex align-center justify-space-between"
-            rounded="xl"
-          >
-            <div class="d-flex align-center text-caption text-medium-emphasis">
-              <v-icon icon="i-mdi:server" size="small" class="mr-2" />
-              API Version
-            </div>
-            <span class="text-body-2 font-weight-bold">{{ result.api.Version }}</span>
-          </v-sheet>
-        </v-col>
+    <v-fade-transition>
+      <div v-if="result && !loading" class="w-100" style="max-width: 1000px">
+        <v-row density="compact" class="mb-4">
+          <v-col cols="12" sm="4" md="3">
+            <v-sheet class="py-2 px-4 d-flex align-center justify-space-between">
+              <div class="d-flex align-center text-body-small text-medium-emphasis">
+                <v-icon icon="i-mdi:server" size="small" class="mr-2" />
+                API Version
+              </div>
+              <span class="text-body-medium font-weight-bold">{{ result.api.Version }}</span>
+            </v-sheet>
+          </v-col>
 
-        <v-col cols="12" sm="4" md="3">
-          <v-sheet
-            class="glass-effect py-2 px-4 d-flex align-center justify-space-between"
-            rounded="xl"
-          >
-            <div class="d-flex align-center text-caption text-medium-emphasis">
-              <v-icon icon="i-mdi:database" size="small" class="mr-2" />
-              Cache
-            </div>
-            <v-chip
-              size="x-small"
-              :color="cacheColor"
-              variant="flat"
-              class="font-weight-bold"
-              :title="cacheTitle"
-            >
-              {{ cacheLabel }}
-            </v-chip>
-          </v-sheet>
-        </v-col>
+          <v-col cols="12" sm="4" md="3">
+            <v-sheet class="py-2 px-4 d-flex align-center justify-space-between">
+              <div class="d-flex align-center text-body-small text-medium-emphasis">
+                <v-icon icon="i-mdi:database" size="small" class="mr-2" />
+                Cache
+              </div>
+              <v-chip
+                size="x-small"
+                :color="cacheColor"
+                variant="flat"
+                class="font-weight-bold"
+                :title="cacheTitle"
+              >
+                {{ cacheLabel }}
+              </v-chip>
+            </v-sheet>
+          </v-col>
 
-        <v-col cols="12" sm="4" md="6">
-          <v-sheet class="glass-effect py-2 px-4 d-flex align-center" rounded="xl">
-            <v-icon icon="i-mdi:clock-outline" size="small" class="mr-2 text-medium-emphasis" />
-            <span class="text-caption text-medium-emphasis mr-2">TTL:</span>
-            <span class="text-body-2 font-mono">{{ formatDate(result.ttl) }}</span>
-          </v-sheet>
-        </v-col>
-      </v-row>
+          <v-col cols="12" sm="4" md="6">
+            <v-sheet class="py-2 px-4 d-flex align-center">
+              <v-icon icon="i-mdi:clock-outline" size="small" class="mr-2 text-medium-emphasis" />
+              <span class="text-body-small text-medium-emphasis mr-2">TTL:</span>
+              <span class="text-body-medium font-mono">{{ formatDate(result.ttl) }}</span>
+            </v-sheet>
+          </v-col>
+        </v-row>
 
-      <v-expansion-panels v-model="panel" variant="default" class="custom-panels">
-        <v-expansion-panel
-          v-for="(routes, nextHop) in groupedRoutes"
-          :key="nextHop"
-          elevation="0"
-          bg-color="transparent"
-          class="glass-effect mb-0 border-thin"
-          rounded="xl"
-        >
-          <v-expansion-panel-title class="py-4">
-            <template #default="{ expanded }">
-              <v-row align="center" no-gutters>
-                <v-col cols="auto" class="mr-4">
-                  <div class="flag-container text-h4">
-                    {{ getFlag(getRouterInfo(String(nextHop)).country) }}
-                  </div>
-                </v-col>
+        <v-expansion-panels v-model="panel">
+          <v-expansion-panel v-for="(routes, nextHop) in groupedRoutes" :key="nextHop" class="mb-0">
+            <v-expansion-panel-title class="py-4">
+              <template #default="{ expanded }">
+                <v-row align="center" no-gutters>
+                  <v-col cols="auto" class="mr-4">
+                    <div class="text-display-small">
+                      {{ getFlag(getRouterInfo(String(nextHop)).country) }}
+                    </div>
+                  </v-col>
 
-                <v-col>
-                  <div class="text-subtitle-1 font-weight-bold">
-                    {{ getRouterInfo(String(nextHop)).name }}
-                    <v-chip class="ml-2" size="x-small">{{ nextHop }}</v-chip>
-                  </div>
-                  <div class="text-caption text-medium-emphasis d-flex align-center mt-1">
-                    <span class="d-none d-sm-flex align-center">
-                      <v-icon size="x-small" icon="i-mdi:map-marker" class="mr-1" />
-                      {{ getRouterInfo(String(nextHop)).location }}
-                    </span>
-                  </div>
-                </v-col>
+                  <v-col>
+                    <div class="text-title-medium font-weight-bold">
+                      {{ getRouterInfo(String(nextHop)).name }}
+                      <v-chip class="ml-2" size="x-small">{{ nextHop }}</v-chip>
+                    </div>
+                    <div class="text-body-small text-medium-emphasis d-flex align-center mt-1">
+                      <span class="d-none d-sm-flex align-center">
+                        <v-icon size="x-small" icon="i-mdi:map-marker" class="mr-1" />
+                        {{ getRouterInfo(String(nextHop)).location }}
+                      </span>
+                    </div>
+                  </v-col>
 
-                <v-col cols="auto" class="d-flex align-center">
-                  <v-chip
-                    class="mr-2"
-                    size="small"
-                    :color="expanded ? 'primary' : 'surface-variant'"
-                    variant="flat"
-                  >
-                    {{ routes.length }} Route{{ routes.length > 1 ? 's' : '' }}
-                  </v-chip>
-                </v-col>
-              </v-row>
-            </template>
-          </v-expansion-panel-title>
+                  <v-col cols="auto" class="d-flex align-center">
+                    <v-chip
+                      class="mr-2"
+                      size="small"
+                      :color="expanded ? 'primary' : 'surface-variant'"
+                      variant="flat"
+                    >
+                      {{ routes.length }} Route{{ routes.length > 1 ? 's' : '' }}
+                    </v-chip>
+                  </v-col>
+                </v-row>
+              </template>
+            </v-expansion-panel-title>
 
-          <v-expansion-panel-text>
-            <RouteList :routes="routes" />
-          </v-expansion-panel-text>
-        </v-expansion-panel>
-      </v-expansion-panels>
-    </div>
-    <div class="text-center text-caption text-disabled mt-8 pb-8">{{ siteFooter }}</div>
+            <v-expansion-panel-text>
+              <RouteList :routes="routes" />
+            </v-expansion-panel-text>
+          </v-expansion-panel>
+        </v-expansion-panels>
+      </div>
+    </v-fade-transition>
+    <div class="text-center text-body-small text-disabled mt-8 pb-8">{{ siteFooter }}</div>
   </v-container>
 </template>
-
-<style scoped>
-.transition-all {
-  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.transition-width {
-  transition: max-width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.glass-effect {
-  background: rgba(30, 41, 59, 0.6) !important;
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-
-.bg-surface-light {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.5s ease-out forwards;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-:deep(.v-expansion-panel-title) {
-  padding: 16px 24px;
-}
-</style>
