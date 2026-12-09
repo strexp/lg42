@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { CommunityDescriptor } from '~/types/api'
+import type { CommunityType, CommunityValue } from '~/types/api'
 
 const props = defineProps<{
-  value: any
-  type: keyof CommunityDescriptor
+  value: CommunityValue
+  type: CommunityType
 }>()
 
 const { getCommunityMeta } = useMetadata()
@@ -22,7 +22,7 @@ const color = computed(() => meta.value?.color || '#94a3b8')
 <template>
   <v-chip size="x-small" class="mr-1 mb-1 font-weight-medium" :color="color" variant="tonal" label>
     {{ label }}
-    <v-tooltip activator="parent" location="top" v-if="meta?.title">
+    <v-tooltip v-if="meta?.title" activator="parent" location="top">
       {{ Array.isArray(value) ? value.join(':') : value }}
     </v-tooltip>
   </v-chip>

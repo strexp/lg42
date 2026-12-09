@@ -14,7 +14,6 @@
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
-    "@mdi/font": "^7.4.47",
     "date-fns": "^4.1.0",
     "ip-address": "^10.1.0",
     "nuxt": "^4.2.2",
@@ -22,14 +21,17 @@
     "vuetify": "^3.11.3"
   },
   "devDependencies": {
+    "@iconify-json/mdi": "^1.2.3",
     "@nuxt/eslint": "^1.12.1",
     "@nuxtjs/mcp-toolkit": "^0.17.2",
     "@types/node": "^26.1.1",
+    "@unocss/nuxt": "^66.14.0",
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
     "prettier": "^3.7.4",
     "typescript": "^5.9.3",
+    "unocss": "^66.14.0",
     "vue-tsc": "^3.1.8",
     "zod": "^4.4.3"
   }

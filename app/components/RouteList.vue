@@ -65,7 +65,7 @@
               <span class="asn-link text-grey-lighten-2 px-1 rounded transition-colors">
                 {{ meta.getRouterInfo(route.bgp.next_hop).name }}
               </span>
-              <v-icon icon="mdi-arrow-right-thin" size="small" class="mx-1 text-disabled" />
+              <v-icon icon="i-mdi:arrow-right-thin" size="small" class="mx-1 text-disabled" />
             </template>
             <template v-for="(asn, idx) in route.bgp.as_path" :key="idx">
               <span
@@ -76,7 +76,7 @@
               </span>
               <v-icon
                 v-if="idx < route.bgp.as_path.length - 1"
-                icon="mdi-arrow-right-thin"
+                icon="i-mdi:arrow-right-thin"
                 size="small"
                 class="mx-1 text-disabled"
               />
@@ -147,13 +147,12 @@
 </template>
 
 <script setup lang="ts">
-import type { Route } from '~/types/api'
+import type { CommunityValue, Route } from '~/types/api'
 import { formatDistanceToNow } from 'date-fns'
 import { useMetadata } from '~/composables/useMetadata'
 
 defineProps<{
   routes: Route[]
-  nodeip: string
 }>()
 
 const meta = useMetadata()
@@ -168,20 +167,20 @@ const formatAge = (dateStr: string) => {
 }
 
 const hasCommunities = (r: Route) => {
-  return (
+  return Boolean(
     r.bgp.communities?.length || r.bgp.large_communities?.length || r.bgp.ext_communities?.length
   )
 }
 
-const groupLargeCommunities = (communities: any[]): Record<string, any[]> => {
-  const grouped: Record<string, any[]> = {}
-  for (const c of communities) {
-    if (Array.isArray(c) && c.length >= 1) {
-      const asn = String(c[0])
+const groupLargeCommunities = (communities: CommunityValue[]): Record<string, number[][]> => {
+  const grouped: Record<string, number[][]> = {}
+  for (const community of communities) {
+    if (Array.isArray(community) && community.length >= 1) {
+      const asn = String(community[0])
       if (!grouped[asn]) {
         grouped[asn] = []
       }
-      grouped[asn].push(c)
+      grouped[asn].push(community)
     }
   }
   return grouped

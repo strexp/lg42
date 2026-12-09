@@ -4,10 +4,12 @@ export interface RouterInfo {
   location: string
 }
 
+export type CommunityValue = number[] | string
+
+export type CommunityType = 'communities' | 'ext_communities' | 'large_communities'
+
 export interface CommunityMeta {
-  community?: number[] | string
-  large_communities?: number[]
-  ext_communities?: string
+  community: CommunityValue
   title: string
   color?: string
   // Template for filling placeholders in title
@@ -29,9 +31,9 @@ export interface BgpAttributes {
   as_path: number[]
   local_pref: number
   med?: number
-  communities?: any[]
-  large_communities?: any[]
-  ext_communities?: any[]
+  communities?: CommunityValue[]
+  large_communities?: CommunityValue[]
+  ext_communities?: CommunityValue[]
   next_hop: string
 }
 

@@ -1,8 +1,6 @@
-import '@mdi/font/css/materialdesignicons.css'
 import 'vuetify/styles'
 import { createVuetify, type ThemeDefinition } from 'vuetify'
-import * as components from 'vuetify/components'
-import * as directives from 'vuetify/directives'
+import { aliases, mdi } from 'vuetify/iconsets/mdi-unocss'
 
 const darkTheme: ThemeDefinition = {
   dark: true
@@ -10,12 +8,17 @@ const darkTheme: ThemeDefinition = {
 
 export default defineNuxtPlugin((nuxtApp) => {
   const vuetify = createVuetify({
-    components,
-    directives,
     theme: {
       defaultTheme: 'darkTheme',
       themes: {
         darkTheme
+      }
+    },
+    icons: {
+      defaultSet: 'mdi',
+      aliases,
+      sets: {
+        mdi
       }
     },
     defaults: {

@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { isIpv4 } from '~/utils/validateIp'
 import type { ApiResponse, Route } from '~/types/api'
+
+interface FetchErrorLike {
+  name?: string
+  message?: string
+  response?: { status?: number }
+  data?: { statusMessage?: string; message?: string }
+}
 
 const route = useRoute()
 const router = useRouter()
-const { getRouterInfo, getFlag } = useMetadata()
+const { ensureMetadata, getRouterInfo, getFlag } = useMetadata()
 const loading = ref(false)
 const error = ref<string | null>(null)
 const result = ref<ApiResponse | null>(null)
@@ -13,73 +19,107 @@ const hasSearched = ref(false)
 const searchQuery = ref('')
 
 const runtimeConfig = useRuntimeConfig()
-const API_BASE = runtimeConfig.public.apiBase
 const siteFooter = runtimeConfig.public.siteFooter as string
 
-onMounted(() => {
-  if (route.query.ip) {
-    const ip = route.query.ip as string
-    searchQuery.value = ip
-    performLookup(ip)
-  }
-})
+let requestId = 0
+let abortController: AbortController | null = null
+
+const readRouteIp = () => {
+  const ip = route.query.ip
+  return Array.isArray(ip) ? ip[0] : ip
+}
 
 const formatDate = (dateStr: string) => {
   if (!dateStr) return '-'
   return new Date(dateStr).toLocaleString()
 }
 
+const resetResult = () => {
+  requestId++
+  abortController?.abort()
+  result.value = null
+  error.value = null
+  panel.value = []
+  hasSearched.value = false
+  searchQuery.value = ''
+}
+
 const performLookup = async (query: string) => {
   if (!import.meta.client) return
+
+  const value = query.trim()
+  if (!value) return
+
+  const currentRequest = ++requestId
+  abortController?.abort()
+  const controller = new AbortController()
+  abortController = controller
 
   loading.value = true
   error.value = null
   result.value = null
   panel.value = []
-
   hasSearched.value = true
+  searchQuery.value = value
 
-  router.replace({ query: { ...route.query, ip: query } })
+  router.replace({ query: { ...route.query, ip: value } })
 
-  // Determine route table based on IP version
-  const isV4 = isIpv4(query)
-  const table = isV4 ? 'master4' : 'master6'
-
-  let url = ''
-  if (query.includes('/')) {
-    const [net, mask] = query.split('/')
-    url = `${API_BASE}/route/net/${net}/mask/${mask}/table/${table}`
-  } else {
-    url = `${API_BASE}/route/net/${query}/table/${table}`
+  // Metadata is loaded on first lookup instead of being serialized with the
+  // initial page payload.
+  try {
+    await ensureMetadata()
+  } catch {
+    // Route results can still be displayed with raw community values.
   }
+
+  if (currentRequest !== requestId) return
 
   try {
-    const data = await $fetch<ApiResponse>(url)
-    if (data.error || !data.routes) {
-      throw new Error(
-        data.error === 'bird unreachable'
-          ? 'Router unreachable or invalid query.'
-          : data.error || 'Unknown API Error'
-      )
-    }
+    const data = await $fetch<ApiResponse>('/api/routes', {
+      query: { ip: value },
+      signal: controller.signal
+    })
 
-    if (data.routes.length === 0) {
-      throw new Error('No matching routing entry found.')
-    }
+    if (currentRequest !== requestId) return
+    result.value = data
+  } catch (e: unknown) {
+    const err = e as FetchErrorLike
+    if (currentRequest !== requestId || err.name === 'AbortError') return
 
-    setTimeout(() => {
-      result.value = data
-    }, 300)
-  } catch (e: any) {
-    if (e.response?.status === 404 || e.response?.status === 500) {
+    if (err.response?.status === 404) {
       error.value = 'No matching routing entry found.'
     } else {
-      error.value = e.message || 'Failed to fetch data'
+      error.value =
+        err.data?.statusMessage || err.data?.message || err.message || 'Failed to fetch data'
     }
   } finally {
-    loading.value = false
+    if (currentRequest === requestId) {
+      loading.value = false
+    }
   }
 }
+
+onMounted(() => {
+  const ip = readRouteIp()
+  if (ip) performLookup(ip)
+})
+
+watch(
+  () => route.query.ip,
+  (ip) => {
+    if (!import.meta.client) return
+
+    const next = Array.isArray(ip) ? ip[0] : ip
+    if (!next) {
+      resetResult()
+      return
+    }
+
+    if (next !== searchQuery.value) {
+      performLookup(next)
+    }
+  }
+)
 
 const groupedRoutes = computed(() => {
   if (!result.value?.routes) return {}
@@ -104,16 +144,16 @@ const groupedRoutes = computed(() => {
   >
     <div class="w-100 transition-width" :style="{ maxWidth: hasSearched ? '1000px' : '600px' }">
       <SearchForm
+        v-model="searchQuery"
         :loading="loading"
         :compact="hasSearched"
-        @search="performLookup"
-        v-model="searchQuery"
         class="mb-6"
+        @search="performLookup"
       />
     </div>
 
     <div v-if="error" class="w-100 animate-fade-in" style="max-width: 1000px">
-      <v-alert color="error" variant="tonal" icon="mdi-alert-circle" border="start" rounded="xl">
+      <v-alert color="error" variant="tonal" icon="i-mdi:alert-circle" border="start" rounded="xl">
         {{ error }}
       </v-alert>
     </div>
@@ -126,7 +166,7 @@ const groupedRoutes = computed(() => {
             rounded="xl"
           >
             <div class="d-flex align-center text-caption text-medium-emphasis">
-              <v-icon icon="mdi-server" size="small" class="mr-2" />
+              <v-icon icon="i-mdi:server" size="small" class="mr-2" />
               API Version
             </div>
             <span class="text-body-2 font-weight-bold">{{ result.api.Version }}</span>
@@ -139,7 +179,7 @@ const groupedRoutes = computed(() => {
             rounded="xl"
           >
             <div class="d-flex align-center text-caption text-medium-emphasis">
-              <v-icon icon="mdi-database" size="small" class="mr-2" />
+              <v-icon icon="i-mdi:database" size="small" class="mr-2" />
               Cache
             </div>
             <v-chip
@@ -155,7 +195,7 @@ const groupedRoutes = computed(() => {
 
         <v-col cols="12" sm="4" md="6">
           <v-sheet class="glass-effect py-2 px-4 d-flex align-center" rounded="xl">
-            <v-icon icon="mdi-clock-outline" size="small" class="mr-2 text-medium-emphasis" />
+            <v-icon icon="i-mdi:clock-outline" size="small" class="mr-2 text-medium-emphasis" />
             <span class="text-caption text-medium-emphasis mr-2">TTL:</span>
             <span class="text-body-2 font-mono">{{ formatDate(result.ttl) }}</span>
           </v-sheet>
@@ -172,7 +212,7 @@ const groupedRoutes = computed(() => {
           rounded="xl"
         >
           <v-expansion-panel-title class="py-4">
-            <template v-slot:default="{ expanded }">
+            <template #default="{ expanded }">
               <v-row align="center" no-gutters>
                 <v-col cols="auto" class="mr-4">
                   <div class="flag-container text-h4">
@@ -187,7 +227,7 @@ const groupedRoutes = computed(() => {
                   </div>
                   <div class="text-caption text-medium-emphasis d-flex align-center mt-1">
                     <span class="d-none d-sm-flex align-center">
-                      <v-icon size="x-small" icon="mdi-map-marker" class="mr-1" />
+                      <v-icon size="x-small" icon="i-mdi:map-marker" class="mr-1" />
                       {{ getRouterInfo(String(nextHop)).location }}
                     </span>
                   </div>
@@ -208,7 +248,7 @@ const groupedRoutes = computed(() => {
           </v-expansion-panel-title>
 
           <v-expansion-panel-text>
-            <RouteList :routes="routes" :nodeip="nextHop" />
+            <RouteList :routes="routes" />
           </v-expansion-panel-text>
         </v-expansion-panel>
       </v-expansion-panels>

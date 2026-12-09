@@ -1,9 +1,7 @@
 <template>
-  <v-app>
-    <v-main class="app-background">
-      <slot />
-    </v-main>
-  </v-app>
+  <v-main class="app-background">
+    <slot />
+  </v-main>
 </template>
 
 <style>

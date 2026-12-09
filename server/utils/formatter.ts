@@ -2,25 +2,46 @@
  * Result formatting utilities
  */
 
+import type { CommunityMeta, CommunityValue } from '~/types/api'
 import type { EnrichedRoute } from './routes'
 import { getConfig } from './config'
 
 interface CommunityMetaItem {
-  community: number[]
-  meta?: { title: string; color?: string }
+  community: CommunityValue
+  meta?: CommunityMeta
+}
+
+function formatCommunityValue(community: CommunityValue): string {
+  return Array.isArray(community) ? community.join(':') : community
 }
 
 function formatCommunities(metaList: CommunityMetaItem[]): string[] {
   if (!metaList || metaList.length === 0) {
     return []
   }
+
   const lines = ['Standard Communities:']
   for (const item of metaList) {
-    const comm = item.community
-    const meta = item.meta
-    const commStr = `${comm[0]}:${comm[1]}`
-    if (meta) {
-      lines.push(`  ${commStr} - ${meta.title}`)
+    const commStr = formatCommunityValue(item.community)
+    if (item.meta) {
+      lines.push(`  ${commStr} - ${item.meta.title}`)
+    } else {
+      lines.push(`  ${commStr}`)
+    }
+  }
+  return lines
+}
+
+function formatExtCommunities(metaList: CommunityMetaItem[]): string[] {
+  if (!metaList || metaList.length === 0) {
+    return []
+  }
+
+  const lines = ['Extended Communities:']
+  for (const item of metaList) {
+    const commStr = formatCommunityValue(item.community)
+    if (item.meta) {
+      lines.push(`  ${commStr} - ${item.meta.title}`)
     } else {
       lines.push(`  ${commStr}`)
     }
@@ -32,13 +53,12 @@ function formatLargeCommunities(metaList: CommunityMetaItem[]): string[] {
   if (!metaList || metaList.length === 0) {
     return []
   }
+
   const lines = ['Large Communities:']
   for (const item of metaList) {
-    const comm = item.community
-    const meta = item.meta
-    const commStr = `${comm[0]}:${comm[1]}:${comm[2]}`
-    if (meta) {
-      lines.push(`  ${commStr} - ${meta.title}`)
+    const commStr = formatCommunityValue(item.community)
+    if (item.meta) {
+      lines.push(`  ${commStr} - ${item.meta.title}`)
     } else {
       lines.push(`  ${commStr}`)
     }
@@ -58,9 +78,7 @@ function formatRoute(route: EnrichedRoute, idx: number): string {
   if (nextHop) {
     const nextHopMeta = route._router_meta
     if (nextHopMeta) {
-      lines.push(
-        `Next Hop: ${nextHop} (${nextHopMeta.name} - ${nextHopMeta.location})`
-      )
+      lines.push(`Next Hop: ${nextHop} (${nextHopMeta.name} - ${nextHopMeta.location})`)
     } else {
       lines.push(`Next Hop: ${nextHop}`)
     }
@@ -79,11 +97,14 @@ function formatRoute(route: EnrichedRoute, idx: number): string {
   if (route._communities_meta) {
     lines.push(...formatCommunities(route._communities_meta))
   }
+  if (route._ext_communities_meta) {
+    lines.push(...formatExtCommunities(route._ext_communities_meta))
+  }
   if (route._large_communities_meta) {
     lines.push(...formatLargeCommunities(route._large_communities_meta))
   }
 
-  if (bgp?.med) {
+  if (bgp?.med !== undefined) {
     lines.push(`MED: ${bgp.med}`)
   }
   if (route.learnt_from) {
@@ -129,8 +150,7 @@ export function formatResult(
     `TTL: ${apiMeta.ttl || 'N/A'}`,
     '',
     '='.repeat(60),
-    `Routes (showing ${displayed.length}/${total})` +
-      (omitted > 0 ? `, ${omitted} omitted` : ''),
+    `Routes (showing ${displayed.length}/${total})` + (omitted > 0 ? `, ${omitted} omitted` : ''),
     '='.repeat(60)
   ]
 

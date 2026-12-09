@@ -66,7 +66,10 @@ export function validateIpOrPrefix(ipOrPrefix: string): ValidationResult {
         if (isDn42Ipv4(addr4)) {
           return { isValid: true, errorMessage: '', isIpv4: true }
         }
-        return { isValid: false, errorMessage: 'Not a DN42 IPv4 prefix (172.20.0.0/14, 172.31.0.0/16, 10.0.0.0/8)' }
+        return {
+          isValid: false,
+          errorMessage: 'Not a DN42 IPv4 prefix (172.20.0.0/14, 172.31.0.0/16, 10.0.0.0/8)'
+        }
       }
 
       // Try parsing as IPv6 CIDR
@@ -92,7 +95,10 @@ export function validateIpOrPrefix(ipOrPrefix: string): ValidationResult {
       if (isDn42Ipv4(addr4)) {
         return { isValid: true, errorMessage: '', isIpv4: true }
       }
-      return { isValid: false, errorMessage: 'Not a DN42 IPv4 address (172.20.0.0/14, 172.31.0.0/16, 10.0.0.0/8)' }
+      return {
+        isValid: false,
+        errorMessage: 'Not a DN42 IPv4 address (172.20.0.0/14, 172.31.0.0/16, 10.0.0.0/8)'
+      }
     }
 
     // Try IPv6
@@ -111,10 +117,29 @@ export function validateIpOrPrefix(ipOrPrefix: string): ValidationResult {
 }
 
 /**
- * Normalize IP address or prefix to standard format
+ * Normalize an IP address to its canonical representation.
+ * Used to match router metadata regardless of IPv6 compression/case.
  */
-export function normalizeIpOrPrefix(ipOrPrefix: string): string {
-  return ipOrPrefix.trim()
+export function normalizeIp(ip: string): string {
+  const trimmed = ip.trim()
+
+  try {
+    if (Address4.isValid(trimmed)) {
+      return new Address4(trimmed).correctForm()
+    }
+  } catch {
+    // Fall through to IPv6 / raw value.
+  }
+
+  try {
+    if (Address6.isValid(trimmed)) {
+      return new Address6(trimmed).correctForm()
+    }
+  } catch {
+    // Fall through to raw value.
+  }
+
+  return trimmed
 }
 
 /**

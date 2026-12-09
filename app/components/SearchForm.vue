@@ -8,8 +8,8 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'search', query: string): void
-  (e: 'update:modelValue', value: string): void
+  search: [query: string]
+  'update:modelValue': [value: string]
 }>()
 
 const valid = ref(false)
@@ -25,7 +25,7 @@ const query = computed({
 })
 
 const rules = [
-  (v: string) => !!v || '',
+  (v: string) => !!v?.trim() || 'Input is required',
   (v: string) => {
     const result = validateIpOrPrefix(v)
     if (result.isValid) {
@@ -36,7 +36,9 @@ const rules = [
 ]
 
 const submit = () => {
-  if (query.value) emit('search', query.value.trim())
+  if (!valid.value) return
+  const value = query.value.trim()
+  if (value) emit('search', value)
 }
 </script>
 
@@ -58,7 +60,7 @@ const submit = () => {
       </div>
     </div>
 
-    <v-form @submit.prevent="submit" v-model="valid">
+    <v-form v-model="valid" @submit.prevent="submit">
       <div class="d-flex flex-column flex-md-row gap-3">
         <div class="flex-grow-1 position-relative">
           <v-text-field
@@ -74,9 +76,9 @@ const submit = () => {
             @focus="focused = true"
             @blur="focused = false"
           >
-            <template v-slot:prepend-inner>
+            <template #prepend-inner>
               <v-icon
-                icon="mdi-magnify"
+                icon="i-mdi:magnify"
                 :color="focused ? 'primary' : 'grey'"
                 class="transition-colors"
               />
