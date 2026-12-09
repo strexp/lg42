@@ -141,23 +141,3 @@ export function normalizeIp(ip: string): string {
 
   return trimmed
 }
-
-/**
- * Detect if the query is an IPv4 address/prefix
- * This is a quick check without full validation
- */
-export function isIpv4(query: string): boolean {
-  const trimmed = query.trim()
-  // Check if it looks like IPv4 (has dots and no colons)
-  if (trimmed.includes('.') && !trimmed.includes(':')) {
-    return Address4.isValid(trimmed)
-  }
-  // For CIDR with IPv4
-  if (trimmed.includes('/')) {
-    const [addr] = trimmed.split('/')
-    if (addr?.includes('.') && !addr?.includes(':')) {
-      return Address4.isValid(trimmed)
-    }
-  }
-  return false
-}

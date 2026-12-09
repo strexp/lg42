@@ -1,47 +1,106 @@
 <script setup lang="ts">
 import type { ApiResponse, Route } from '~/types/api'
 
-interface FetchErrorLike {
-  name?: string
-  message?: string
-  response?: { status?: number }
-  data?: { statusMessage?: string; message?: string }
-}
-
 const route = useRoute()
 const router = useRouter()
+const requestFetch = useRequestFetch()
 const { ensureMetadata, getRouterInfo, getFlag } = useMetadata()
-const loading = ref(false)
-const error = ref<string | null>(null)
-const result = ref<ApiResponse | null>(null)
-const panel = ref<string[]>([])
-const hasSearched = ref(false)
-const searchQuery = ref('')
 
 const runtimeConfig = useRuntimeConfig()
 const siteFooter = runtimeConfig.public.siteFooter as string
+const siteTitle = runtimeConfig.public.siteTitle as string
+const siteDescr = runtimeConfig.public.siteDescr as string
+const siteUrl = (runtimeConfig.public.siteUrl as string).replace(/\/+$/, '')
 
-let requestId = 0
-let abortController: AbortController | null = null
-
-const readRouteIp = () => {
+function readRouteIp() {
   const ip = route.query.ip
   return Array.isArray(ip) ? ip[0] : ip
 }
 
+const initialIp = readRouteIp()
+const searchQuery = ref(initialIp ?? '')
+const hasSearched = ref(Boolean(initialIp))
+const panel = ref<string[]>([])
+
+const {
+  data: result,
+  error: requestError,
+  pending: loading,
+  refresh,
+  clear
+} = await useAsyncData(
+  'routes',
+  async (_nuxtApp, { signal }) => {
+    const ip = searchQuery.value.trim()
+    if (!ip) return null
+
+    // On a deep link the metadata is needed for SSR router/community labels.
+    // On a normal first load it is still loaded on demand.
+    try {
+      await ensureMetadata()
+    } catch {
+      // Results can still be rendered with raw community values.
+    }
+
+    return await requestFetch<ApiResponse>('/api/routes', {
+      query: { ip },
+      signal
+    })
+  },
+  {
+    immediate: Boolean(initialIp),
+    dedupe: 'cancel'
+  }
+)
+
+const error = computed<string | null>(() => {
+  const err = requestError.value
+  if (!err) return null
+
+  if (err.statusCode === 404) {
+    return 'No matching routing entry found.'
+  }
+
+  const data = err.data as { statusMessage?: string; message?: string } | undefined
+  return data?.statusMessage || err.statusMessage || err.message || 'Failed to fetch data'
+})
+
+const showEmpty = computed(() => {
+  return hasSearched.value && !loading.value && !error.value && !result.value
+})
+
+const pageTitle = computed(() => {
+  return result.value ? `${searchQuery.value} - ${siteTitle}` : siteTitle
+})
+
+const canonicalUrl = computed(() => `${siteUrl}${route.fullPath}`)
+
+useSeoMeta({
+  title: () => pageTitle.value,
+  description: siteDescr,
+  ogTitle: () => pageTitle.value,
+  ogDescription: siteDescr,
+  ogType: 'website',
+  ogSiteName: siteTitle,
+  ogUrl: () => canonicalUrl.value,
+  twitterCard: 'summary'
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: () => canonicalUrl.value }]
+})
+
 const formatDate = (dateStr: string) => {
   if (!dateStr) return '-'
-  return new Date(dateStr).toLocaleString()
+  const date = new Date(dateStr)
+  return Number.isNaN(date.getTime()) ? dateStr : date.toLocaleString()
 }
 
 const resetResult = () => {
-  requestId++
-  abortController?.abort()
-  result.value = null
-  error.value = null
-  panel.value = []
-  hasSearched.value = false
   searchQuery.value = ''
+  hasSearched.value = false
+  panel.value = []
+  clear()
 }
 
 const performLookup = async (query: string) => {
@@ -50,63 +109,18 @@ const performLookup = async (query: string) => {
   const value = query.trim()
   if (!value) return
 
-  const currentRequest = ++requestId
-  abortController?.abort()
-  const controller = new AbortController()
-  abortController = controller
-
-  loading.value = true
-  error.value = null
-  result.value = null
-  panel.value = []
-  hasSearched.value = true
   searchQuery.value = value
+  hasSearched.value = true
+  panel.value = []
+  requestError.value = undefined
 
-  router.replace({ query: { ...route.query, ip: value } })
-
-  // Metadata is loaded on first lookup instead of being serialized with the
-  // initial page payload.
-  try {
-    await ensureMetadata()
-  } catch {
-    // Route results can still be displayed with raw community values.
-  }
-
-  if (currentRequest !== requestId) return
-
-  try {
-    const data = await $fetch<ApiResponse>('/api/routes', {
-      query: { ip: value },
-      signal: controller.signal
-    })
-
-    if (currentRequest !== requestId) return
-    result.value = data
-  } catch (e: unknown) {
-    const err = e as FetchErrorLike
-    if (currentRequest !== requestId || err.name === 'AbortError') return
-
-    if (err.response?.status === 404) {
-      error.value = 'No matching routing entry found.'
-    } else {
-      error.value =
-        err.data?.statusMessage || err.data?.message || err.message || 'Failed to fetch data'
-    }
-  } finally {
-    if (currentRequest === requestId) {
-      loading.value = false
-    }
-  }
+  await router.replace({ query: { ...route.query, ip: value } })
+  await refresh()
 }
-
-onMounted(() => {
-  const ip = readRouteIp()
-  if (ip) performLookup(ip)
-})
 
 watch(
   () => route.query.ip,
-  (ip) => {
+  async (ip) => {
     if (!import.meta.client) return
 
     const next = Array.isArray(ip) ? ip[0] : ip
@@ -116,7 +130,7 @@ watch(
     }
 
     if (next !== searchQuery.value) {
-      performLookup(next)
+      await performLookup(next)
     }
   }
 )
@@ -152,13 +166,27 @@ const groupedRoutes = computed(() => {
       />
     </div>
 
-    <div v-if="error" class="w-100 animate-fade-in" style="max-width: 1000px">
+    <div v-if="loading" class="w-100 animate-fade-in" style="max-width: 1000px">
+      <v-skeleton-loader type="article, article, article" class="glass-effect rounded-xl" />
+    </div>
+
+    <div v-if="error && !loading" class="w-100 animate-fade-in" style="max-width: 1000px">
       <v-alert color="error" variant="tonal" icon="i-mdi:alert-circle" border="start" rounded="xl">
         {{ error }}
       </v-alert>
     </div>
 
-    <div v-if="result" class="w-100 animate-fade-in" style="max-width: 1000px">
+    <div v-if="showEmpty" class="w-100 animate-fade-in" style="max-width: 1000px">
+      <v-sheet class="glass-effect px-6 py-10 text-center" rounded="xl">
+        <v-icon icon="i-mdi:map-search-outline" size="56" class="text-medium-emphasis mb-4" />
+        <div class="text-h6 font-weight-bold">No routes found</div>
+        <div class="text-body-2 text-medium-emphasis mt-2">
+          Try another DN42 IPv4/IPv6 address or prefix.
+        </div>
+      </v-sheet>
+    </div>
+
+    <div v-if="result && !loading" class="w-100 animate-fade-in" style="max-width: 1000px">
       <v-row dense class="mb-4">
         <v-col cols="12" sm="4" md="3">
           <v-sheet

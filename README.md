@@ -23,6 +23,7 @@ The browser talks to the local `/api/routes` proxy; it does not call birdwatcher
 | `NUXT_PUBLIC_SITE_TITLE`   | `lookingglass42`             | Site title                             |
 | `NUXT_PUBLIC_SITE_DESCR`   | `DN42 Looking Glass`         | Site description                       |
 | `NUXT_PUBLIC_SITE_FOOTER`  | `dn42 Network Looking Glass` | Footer text                            |
+| `NUXT_PUBLIC_SITE_URL`     | `https://lg.nia.dn42`        | Canonical URL used by robots/sitemap   |
 
 ## License
 

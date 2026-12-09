@@ -11,8 +11,8 @@
           <v-chip
             size="x-small"
             :color="
-              route.bgp.as_path
-                ? route.learnt_from == route.bgp.next_hop
+              route.bgp.as_path?.length
+                ? route.learnt_from === route.bgp.next_hop
                   ? 'indigo-lighten-2'
                   : 'orange-lighten-2'
                 : 'teal-lighten-2'
@@ -22,8 +22,8 @@
             label
           >
             {{
-              route.bgp.as_path
-                ? route.learnt_from == route.bgp.next_hop
+              route.bgp.as_path?.length
+                ? route.learnt_from === route.bgp.next_hop
                   ? 'eBGP'
                   : 'iBGP'
                 : 'IGP'
@@ -31,7 +31,9 @@
           </v-chip>
           <span class="text-h6 font-weight-medium font-mono text-high-emphasis">
             {{ route.network }}
-            <v-chip v-if="i == 0" class="ml-2" size="small" color="success">Primary</v-chip>
+            <v-chip v-if="route.primary" class="ml-2" size="small" color="success">
+              Primary
+            </v-chip>
           </span>
         </div>
 
@@ -172,7 +174,12 @@ const hasCommunities = (r: Route) => {
   )
 }
 
+const largeCommunityCache = new WeakMap<CommunityValue[], Record<string, number[][]>>()
+
 const groupLargeCommunities = (communities: CommunityValue[]): Record<string, number[][]> => {
+  const cached = largeCommunityCache.get(communities)
+  if (cached) return cached
+
   const grouped: Record<string, number[][]> = {}
   for (const community of communities) {
     if (Array.isArray(community) && community.length >= 1) {
@@ -183,6 +190,8 @@ const groupLargeCommunities = (communities: CommunityValue[]): Record<string, nu
       grouped[asn].push(community)
     }
   }
+
+  largeCommunityCache.set(communities, grouped)
   return grouped
 }
 </script>

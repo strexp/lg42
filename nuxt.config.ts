@@ -9,6 +9,9 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      htmlAttrs: {
+        lang: 'en'
+      },
       title: process.env.NUXT_PUBLIC_SITE_TITLE || 'lookingglass42',
       meta: [
         { charset: 'utf-8' },
@@ -31,7 +34,8 @@ export default defineNuxtConfig({
     public: {
       siteTitle: process.env.NUXT_PUBLIC_SITE_TITLE || 'lookingglass42',
       siteDescr: process.env.NUXT_PUBLIC_SITE_DESCR || 'DN42 Looking Glass',
-      siteFooter: process.env.NUXT_PUBLIC_SITE_FOOTER || 'dn42 Network Looking Glass'
+      siteFooter: process.env.NUXT_PUBLIC_SITE_FOOTER || 'dn42 Network Looking Glass',
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://lg.nia.dn42'
     },
     // Server-side config for the API proxy and MCP birdwatcher
     birdwatcherUrl: process.env.BIRDWATCHER_URL || 'https://lg-api.nia.dn42',
@@ -42,6 +46,12 @@ export default defineNuxtConfig({
 
   build: {
     transpile: ['vuetify']
+  },
+
+  routeRules: {
+    '/api/routes': {
+      swr: 60
+    }
   },
 
   compatibilityDate: '2025-01-15',

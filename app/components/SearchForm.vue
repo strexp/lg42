@@ -48,17 +48,16 @@ const submit = () => {
     :class="compact ? 'py-4 px-6' : 'py-10 px-8'"
     elevation="0"
   >
-    <div
-      class="d-flex flex-column align-center overflow-hidden transition-height"
-      :class="compact ? 'h-0 opacity-0' : 'h-auto mb-8 opacity-100'"
-    >
-      <h1 class="text-h4 text-sm-h3 text-md-h2 font-weight-bold mb-2 text-center text-primary">
-        {{ siteTitle }}
-      </h1>
-      <div class="d-flex align-center text-medium-emphasis mt-2">
-        <span class="text-subtitle-1">{{ siteDescr }}</span>
+    <v-expand-transition>
+      <div v-if="!compact" class="d-flex flex-column align-center overflow-hidden mb-8">
+        <h1 class="text-h4 text-sm-h3 text-md-h2 font-weight-bold mb-2 text-center text-primary">
+          {{ siteTitle }}
+        </h1>
+        <div class="d-flex align-center text-medium-emphasis mt-2">
+          <span class="text-subtitle-1">{{ siteDescr }}</span>
+        </div>
       </div>
-    </div>
+    </v-expand-transition>
 
     <v-form v-model="valid" @submit.prevent="submit">
       <div class="d-flex flex-column flex-md-row gap-3">
@@ -90,22 +89,9 @@ const submit = () => {
           type="submit"
           color="primary"
           height="56"
-          width="120"
           :loading="loading"
           :disabled="!query || !valid"
-          class="flex-shrink-0 text-capitalize text-subtitle-1 font-weight-bold shadow-button hidden-sm-and-down"
-        >
-          Submit
-        </v-btn>
-        <v-btn
-          type="submit"
-          color="primary"
-          height="56"
-          width="120"
-          :loading="loading"
-          :disabled="!query || !valid"
-          block
-          class="flex-shrink-0 text-capitalize text-subtitle-1 font-weight-bold shadow-button hidden-md-and-up"
+          class="submit-button flex-shrink-0 text-capitalize text-subtitle-1 font-weight-bold shadow-button"
         >
           Submit
         </v-btn>
@@ -125,13 +111,14 @@ const submit = () => {
   transition: all 0.5s ease;
 }
 
-.transition-height {
-  transition: all 0.5s ease;
+.submit-button {
+  width: 120px;
 }
 
-.h-0 {
-  height: 0 !important;
-  margin: 0 !important;
+@media (max-width: 959.98px) {
+  .submit-button {
+    width: 100%;
+  }
 }
 
 .gap-3 {
