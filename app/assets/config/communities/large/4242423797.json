@@ -20,7 +20,7 @@
     "title": "3797: Learned Country: {country}",
     "color": "#ec4899",
     "template": {
-      "country": { "source": 3, "mapping": "dn42-origin" }
+      "country": { "source": 3, "mapping": "iso-3166-1" }
     }
   },
   {
@@ -36,7 +36,7 @@
     "title": "3797: Do Not Announce in Country: {country}",
     "color": "#ef4444",
     "template": {
-      "country": { "source": 3, "mapping": "dn42-origin" }
+      "country": { "source": 3, "mapping": "iso-3166-1" }
     }
   },
   {
@@ -60,7 +60,7 @@
     "title": "3797: Announce Only in Country: {country}",
     "color": "#10b981",
     "template": {
-      "country": { "source": 3, "mapping": "dn42-origin" }
+      "country": { "source": 3, "mapping": "iso-3166-1" }
     }
   }
 ]

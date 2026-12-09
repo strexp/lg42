@@ -33,6 +33,7 @@ import mapping4242420803 from '@/assets/config/mapping/4242420803.json'
 import mapping4242421117 from '@/assets/config/mapping/4242421117.json'
 import mapping4242422189 from '@/assets/config/mapping/4242422189.json'
 import mapping4242422466 from '@/assets/config/mapping/4242422466.json'
+import iso31661 from '@/assets/config/mapping/iso-3166-1.json'
 
 // Router data
 const routerImports = [routers4242421331, routers4242420803]
@@ -63,7 +64,8 @@ const mappingImports = [
   mapping4242420803,
   mapping4242421117,
   mapping4242422189,
-  mapping4242422466
+  mapping4242422466,
+  iso31661
 ]
 
 /**

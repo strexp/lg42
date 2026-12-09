@@ -70,7 +70,9 @@ export const useMetadata = () => {
         if (templateConfig.mapping && templateConfig.mapping in wellknown) {
           const wellKnownData = wellknown[templateConfig.mapping]
           if (wellKnownData && value !== undefined) {
-            replacement = wellKnownData[String(value)]
+            const rawValue = String(value)
+            replacement =
+              wellKnownData[rawValue] ?? wellKnownData[rawValue.padStart(3, '0')] ?? rawValue
           }
         } else {
           // No mapping, use the raw value
